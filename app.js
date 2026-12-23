@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Textrofy URL to Downloader — Final Fast Engine (v4.0)
+   Textrofy URL to Downloader — Direct Android-Safe Engine (v4.1)
    Creator: Jeetu Maurya | Support: textrofysupport@gmail.com
    ========================================================================== */
 
@@ -439,7 +439,7 @@
           params.set("trim_end", trimEnd.value.trim());
         }
         const finalDlUrl = `${CFG.API_BASE_URL}/api/download?${params.toString()}`;
-        const waitTime = fmt.height && Number(fmt.height) >= 1080 ? 8 : 5;
+        const waitTime = fmt.height && Number(fmt.height) >= 1080 ? 7 : 5;
         openDownloadModal(finalDlUrl, `${lastInspectedTitle} (${fmt.label})`, waitTime);
 
         if (qrSection && qrImg) {
@@ -475,7 +475,7 @@
     openDownloadModal(dlUrl, action === "img2pdf" ? "Image to PDF" : "Image File", 5);
   };
 
-  // ---------- 9. Clean Click-to-Download Modal (Never Stuck, Smooth Back!) ----------
+  // ---------- 9. Android-Safe Direct Click Download Modal ----------
   const downloadModal = document.getElementById("downloadModal");
   const modalTimerText = document.getElementById("modalTimerText");
   const modalFileTitle = document.getElementById("modalFileTitle");
@@ -488,6 +488,17 @@
   let pendingDownloadUrl = "";
   let modalReady = false;
 
+  function startDirectDownload(url) {
+    // Direct <a download> click in user gesture works 100% on Android Chrome without iframe blocking!
+    const a = document.createElement("a");
+    a.href = url;
+    a.setAttribute("download", "");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast("Download started in notification bar!");
+  }
+
   window.openDownloadModal = function (dlUrl, label, customWait) {
     pendingDownloadUrl = dlUrl;
     modalReady = false;
@@ -495,7 +506,6 @@
 
     if (modalFileTitle) modalFileTitle.textContent = label;
 
-    // Fast Mirror Button: opens Smartlink in new tab + starts file download in background!
     if (btnModalDirectMirror) {
       if (CFG.DIRECT_LINK && CFG.DIRECT_LINK.enabled && CFG.DIRECT_LINK.url) {
         btnModalDirectMirror.style.display = "inline-flex";
@@ -506,9 +516,9 @@
         btnModalDirectMirror.onclick = (e) => {
           e.preventDefault();
           if (!modalReady || !pendingDownloadUrl) return;
-          triggerBrowserDownload(pendingDownloadUrl);
+          startDirectDownload(pendingDownloadUrl);
           window.open(CFG.DIRECT_LINK.url, "_blank", "noopener");
-          if (modalStatusMsg) modalStatusMsg.textContent = "✓ File downloading in background — check notification bar!";
+          if (modalStatusMsg) modalStatusMsg.textContent = "✓ Downloading! Check your phone notification bar.";
         };
       } else {
         btnModalDirectMirror.style.display = "none";
@@ -544,7 +554,7 @@
         clearInterval(countdownInterval);
         modalReady = true;
         if (modalTimerText) modalTimerText.textContent = "✓";
-        if (modalStatusMsg) modalStatusMsg.textContent = "Ready! Tap any button below to download.";
+        if (modalStatusMsg) modalStatusMsg.textContent = "Ready! Tap Download below to save file.";
         if (btnModalStartNow) {
           btnModalStartNow.disabled = false;
           btnModalStartNow.textContent = "⬇ Download File Now";
@@ -558,24 +568,11 @@
     }, 1000);
   };
 
-  function triggerBrowserDownload(url) {
-    const iframe = document.createElement("iframe");
-    iframe.style.display = "none";
-    iframe.src = url;
-    document.body.appendChild(iframe);
-    setTimeout(() => iframe.remove(), 120000);
-    showToast("Downloading! Check notification bar");
-  }
-
   if (btnModalStartNow) {
     btnModalStartNow.addEventListener("click", () => {
       if (!modalReady || !pendingDownloadUrl) return;
-      btnModalStartNow.textContent = "⏳ Connecting...";
-      if (modalStatusMsg) modalStatusMsg.textContent = "Download started in background! Check your phone notification bar.";
-      triggerBrowserDownload(pendingDownloadUrl);
-      setTimeout(() => {
-        if (btnModalStartNow && modalReady) btnModalStartNow.textContent = "⬇ Download File Now";
-      }, 3000);
+      if (modalStatusMsg) modalStatusMsg.textContent = "✓ Starting download! Check your phone notification bar (1080p takes 10-20s to merge).";
+      startDirectDownload(pendingDownloadUrl);
     });
   }
 
