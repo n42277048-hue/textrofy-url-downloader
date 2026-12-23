@@ -56,7 +56,7 @@
           {
             "@type": "Question",
             "name": "How do I download a video or MP3 from a URL on Textrofy?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Tap Paste or enter your link, watch the live preview load from 0% to 100%, and pick any format from 240p to 1080p/4K, MP3, Image, or PDF." }
+            "acceptedAnswer": { "@type": "Answer", "text": "Tap Paste or enter your link, watch the 3D particle render load from 0% to 100%, and pick any format from 240p to 1080p/4K, MP3, Image, or PDF." }
           },
           {
             "@type": "Question",
@@ -128,16 +128,12 @@
         </div>
         <span id="platformBadge" class="platform-chip"></span>
 
-        <!-- 3D Live 0% to 100% Rendering Progress Card -->
+        <!-- 3D Particle Assembly Rendering Card (0% -> 100%) -->
         <div id="loaderBox" class="loader-box">
-          <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px;">
-            <div class="ring-badge ring-badge-sm ring-badge-gold">
-              <div class="ring-badge-inner" style="background:#18181B;color:#FFD426;font-size:1rem;">⚡</div>
-            </div>
-            <div style="text-align:left;">
-              <div id="loaderText" style="font-size:0.86rem;font-weight:800;">Connecting...</div>
-              <div id="loaderPercent" style="font-size:0.82rem;font-weight:800;color:#B45309;">0%</div>
-            </div>
+          <canvas id="particle3DCanvas" width="320" height="126" style="width:100%;max-width:340px;height:126px;display:block;margin:0 auto 10px;border-radius:16px;background:radial-gradient(circle at center,#1E1B4B 0%,#0B0D14 100%);border:2px solid #FFD426;box-shadow:0 4px 14px rgba(0,0,0,0.22);"></canvas>
+          <div style="display:flex;align-items:center;justify-content:space-between;max-width:340px;margin:0 auto 4px;font-size:0.84rem;font-weight:800;">
+            <span id="loaderText">Connecting...</span>
+            <span id="loaderPercent" style="color:#B45309;">0%</span>
           </div>
           <div class="loader-track">
             <div id="loaderFillBar" class="loader-fill"></div>
@@ -269,7 +265,7 @@
         <h3>Frequently Asked Questions</h3>
         <details class="faq-item" open>
           <summary>How do I use the 1-tap Paste button? <span>+</span></summary>
-          <p>Copy any video, audio, image, or article link, open Textrofy, and tap <strong>📋 Paste</strong> — it automatically pastes and shows live 0%–100% progress while fetching formats.</p>
+          <p>Copy any video, audio, image, or article link, open Textrofy, and tap <strong>📋 Paste</strong> — it automatically pastes and shows live 3D particle rendering from 0% to 100%.</p>
         </details>
         <details class="faq-item">
           <summary>Are downloaded files stored on your server? <span>+</span></summary>
