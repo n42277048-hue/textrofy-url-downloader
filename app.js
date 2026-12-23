@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Textrofy URL to Downloader — Complete Real Engine + Ads Manager
+   Textrofy URL to Downloader — Fast Real Engine + Ads Manager (v2.2)
    Creator: Jeetu Maurya | Support: textrofysupport@gmail.com
    ========================================================================== */
 
@@ -50,7 +50,7 @@
     toast.textContent = msg;
     toast.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
   };
 
   window.copyToClipboard = async function (text, label = "Copied!") {
@@ -155,10 +155,10 @@
   }
   initMonetization();
 
-  // ---------- 5. Silent Backend Wake-Up (Render Free Tier) ----------
+  // ---------- 5. Silent Backend Pre-Warm ----------
   fetch(`${CFG.API_BASE_URL}/health`, { method: "GET" }).catch(() => {});
 
-  // ---------- 6. Mode Switcher (Auto, Video, MP3, Image, PDF) ----------
+  // ---------- 6. Mode Switcher ----------
   let currentMode = "auto";
   const modeButtons = document.querySelectorAll("[data-dl-mode]");
 
@@ -225,6 +225,7 @@
     btnClearUrl.addEventListener("click", () => {
       urlInput.value = "";
       syncInputUI();
+      clearInlineError();
       if (previewCard) previewCard.style.display = "none";
       urlInput.focus();
     });
@@ -249,7 +250,7 @@
     });
   }
 
-  // ---------- 8. Inspect URL & Render Live Preview ----------
+  // ---------- 8. Inspect URL & Live Preview ----------
   const loaderBox = document.getElementById("loaderBox");
   const loaderText = document.getElementById("loaderText");
   const previewCard = document.getElementById("previewCard");
@@ -267,8 +268,25 @@
   const gallerySection = document.getElementById("gallerySection");
   const imageGalleryGrid = document.getElementById("imageGalleryGrid");
 
-  let lastInspectedUrl = "";
   let lastInspectedTitle = "textrofy-file";
+
+  function showInlineError(msg) {
+    if (!loaderBox) return;
+    let errBox = document.getElementById("inlineErrBox");
+    if (!errBox) {
+      errBox = document.createElement("div");
+      errBox.id = "inlineErrBox";
+      errBox.style.cssText = "margin-top:12px;padding:12px 14px;border-radius:14px;background:#FEF2F2;border:1.5px solid #FECACA;color:#991B1B;font-size:0.84rem;font-weight:700;";
+      loaderBox.parentNode.appendChild(errBox);
+    }
+    errBox.textContent = "⚠️ " + msg;
+    errBox.style.display = "block";
+  }
+
+  function clearInlineError() {
+    const errBox = document.getElementById("inlineErrBox");
+    if (errBox) errBox.style.display = "none";
+  }
 
   window.inspectUrlNow = async function () {
     if (!urlInput) return;
@@ -278,10 +296,16 @@
       return;
     }
 
-    lastInspectedUrl = rawUrl;
+    clearInlineError();
     if (previewCard) previewCard.style.display = "none";
     if (loaderBox) loaderBox.style.display = "block";
-    if (loaderText) loaderText.textContent = "Connecting to Textrofy Engine (may take ~30s if server was sleeping)...";
+    if (loaderText) loaderText.textContent = "Fetching preview & available qualities...";
+
+    const slowTimer = setTimeout(() => {
+      if (loaderBox && loaderBox.style.display === "block" && loaderText) {
+        loaderText.textContent = "Waking up download engine (almost ready)...";
+      }
+    }, 4500);
 
     try {
       const apiUrl = `${CFG.API_BASE_URL}/api/inspect?url=${encodeURIComponent(rawUrl)}&mode=${encodeURIComponent(currentMode)}`;
@@ -295,8 +319,11 @@
       renderPreviewResult(data, rawUrl);
       saveHistory(rawUrl, data.title || "Media File", data.kind);
     } catch (err) {
-      showToast(err.message || "Error fetching link!");
+      const msg = err.message || "Error connecting to server.";
+      showInlineError(msg);
+      showToast(msg);
     } finally {
+      clearTimeout(slowTimer);
       if (loaderBox) loaderBox.style.display = "none";
     }
   };
@@ -325,7 +352,6 @@
     if (data.description) metaParts.push(data.description);
     previewMeta.textContent = metaParts.join(" • ") || "Select any format below to download.";
 
-    // Render Media Player / Thumbnail Preview
     previewMediaBox.innerHTML = "";
     if (data.kind === "direct_video" || (data.kind === "platform_video" && data.preview_url)) {
       previewMediaBox.innerHTML = `<video controls playsinline preload="metadata" poster="${escapeHtml(data.thumbnail || "")}" src="${escapeHtml(data.preview_url)}"></video>`;
@@ -339,7 +365,6 @@
       previewMediaBox.innerHTML = `<div style="padding:28px;background:#18181B;color:#FFD426;text-align:center;"><div style="font-size:2.2rem;">🔗</div><strong>Link Preview Ready</strong></div>`;
     }
 
-    // Thumbnail Download Button
     if (btnDownloadThumb) {
       if (data.thumbnail) {
         btnDownloadThumb.style.display = "inline-flex";
@@ -352,12 +377,10 @@
       }
     }
 
-    // Trim Section only for platform videos
     if (trimSection) {
       trimSection.style.display = data.kind === "platform_video" ? "block" : "none";
     }
 
-    // Format Download Buttons
     formatGrid.innerHTML = "";
     (data.formats || []).forEach((fmt) => {
       const btn = document.createElement("button");
@@ -381,7 +404,6 @@
         const finalDlUrl = `${CFG.API_BASE_URL}/api/download?${params.toString()}`;
         openDownloadModal(finalDlUrl, `${lastInspectedTitle} (${fmt.label})`);
 
-        // Update QR code for mobile transfer
         if (qrSection && qrImg) {
           qrSection.style.display = "block";
           qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(finalDlUrl)}`;
@@ -390,7 +412,6 @@
       formatGrid.appendChild(btn);
     });
 
-    // Webpage Extracted Images Gallery
     if (gallerySection && imageGalleryGrid) {
       if (Array.isArray(data.images) && data.images.length) {
         gallerySection.style.display = "block";
@@ -416,7 +437,7 @@
     openDownloadModal(dlUrl, action === "img2pdf" ? "Image converted to PDF" : "Image File");
   };
 
-  // ---------- 9. 5-Second Download Modal + Adsterra/Monetag Support ----------
+  // ---------- 9. 5-Second Download Modal + Ads ----------
   const downloadModal = document.getElementById("downloadModal");
   const modalTimerText = document.getElementById("modalTimerText");
   const modalFileTitle = document.getElementById("modalFileTitle");
