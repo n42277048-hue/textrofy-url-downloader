@@ -1,0 +1,9 @@
+{
+  "name": "Textrofy URL to Downloader",
+  "short_name": "Textrofy DL",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFDF5",
+  "theme_color": "#FFD426",
+  "icons": [{ "src": "/logo.png", "sizes": "512x512", "type": "image/png" }]
+}
