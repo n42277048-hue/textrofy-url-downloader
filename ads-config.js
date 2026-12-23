@@ -1,55 +1,69 @@
 /* ==========================================================================
-   Textrofy URL to Downloader — Ads, Sponsor & API Control Center
+   Textrofy URL to Downloader — Live Adsterra Ads & API Config (FINAL)
    Creator: Jeetu Maurya | Support: textrofysupport@gmail.com
-   Note: Baad mein jab bhi Ads lagane ya badalne hon, sirf isi file ko edit karein!
    ========================================================================== */
 
 window.TEXTROFY_CONFIG = {
-  // 1. AAPKA LIVE RENDER BACKEND URL (Pehle se set hai)
+  // 1. LIVE RENDER BACKEND API URL
   API_BASE_URL: "https://textrofy-url-api.onrender.com",
 
-  // 2. DOWNLOAD SE PEHLE COUNTDOWN (5 seconds safe & high earning ke liye best hai; 0 = turant)
-  DOWNLOAD_COUNTDOWN_SECONDS: 5,
+  // 2. DEFAULT DOWNLOAD COUNTDOWN (720p/MP3/Image = 4s, 1080p/4K = 8s automatic)
+  DOWNLOAD_COUNTDOWN_SECONDS: 4,
 
-  // 3. ADSTERRA / MONETAG SCRIPTS (Social Bar, In-Page Push, Vignette, Popunder)
-  // Jab ad code mile, uska <script src="YAHAN_WALA_LINK"> quotes ke andar paste karein:
+  // 3. ADSTERRA SOCIAL BAR (Floating High-CPM Ad)
   EXTERNAL_SCRIPTS: [
-    // "https://example-ad-network.com/script.js",
+    "https://bauval.org/14/b176802b77eb3b7a63fb8cb2250c0e0e",
   ],
 
-  // 4. DIRECT LINK / SMARTLINK (Adsterra Direct Link ya Monetag Direct Link)
-  // Download popup mein "Fast Mirror Download" button par yeh link khulega
+  // 4. ADSTERRA SMARTLINK (Direct Link inside Download Popup)
   DIRECT_LINK: {
-    enabled: false, // Link dalne ke baad true kar dein
-    url: "",
+    enabled: true,
+    url: "https://araplhn.org/4/ed6b72a44c42a5f6f3ef9fa9ef703a05",
     buttonText: "⚡ Fast Mirror Download",
   },
 
-  // 5. SPONSOR / AFFILIATE CARD (Apna koi sponsor ad ya affiliate product lagane ke liye)
+  // 5. OPTIONAL SPONSOR CARD (Future mein koi sponsor mile toh true karein)
   SPONSOR_CARD: {
-    enabled: false, // Dikhane ke liye true kar dein
+    enabled: false,
     badge: "Sponsored",
-    title: "Boost Your Brand With Textrofy",
-    description: "Reach thousands of daily creators and downloaders on Textrofy.",
+    title: "Promote Your Brand on Textrofy",
+    description: "Reach thousands of daily downloaders on Textrofy.",
     buttonText: "Visit Sponsor →",
     targetUrl: "https://textrofy.info",
   },
 
-  // 6. BANNER & NATIVE AD SLOTS (Apna Adsterra / Monetag HTML code `` ke andar lagayein)
+  // 6. ADSTERRA BANNER & NATIVE SLOTS
   AD_SLOTS: {
-    // Header ke neeche (728x90 / 320x50 Banner)
-    topBanner: ``,
+    // Top Header ke neeche: Banner 320x50
+    topBanner: `<script>
+  atOptions = {
+    'key' : '0b2192bca9d2e34ac58045619bdc325f',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/0b2192bca9d2e34ac58045619bdc325f"></script>`,
 
-    // URL Box ke upar
     aboveToolBanner: ``,
 
-    // Video Preview Card ke neeche (Native Banner yahan sabse zyada kamai deta hai!)
-    belowPreviewNative: ``,
+    // Preview ke neeche: Native Banner
+    belowPreviewNative: `<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/9b3ebc009322d8fa5e90e971efd4f8be"></script>
+<div id="container-9b3ebc009322d8fa5e90e971efd4f8be"></div>`,
 
-    // 5-Second "Preparing Download" popup ke andar (300x250 Banner)
-    downloadModalAd: ``,
+    // Download Popup ke andar: Banner 300x250 (Highest Earning!)
+    downloadModalAd: `<script>
+  atOptions = {
+    'key' : 'd5545dc7c9ad2af627799b9e49ddde34',
+    'format' : 'iframe',
+    'height' : 250,
+    'width' : 300,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/d5545dc7c9ad2af627799b9e49ddde34"></script>`,
 
-    // Footer ke upar
     footerBanner: ``,
   },
 };
