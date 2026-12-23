@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Textrofy URL to Downloader — Direct Android-Safe Engine (v4.1)
+   Textrofy URL to Downloader — Final 3D Engine + 0-100% Loader (v5.2)
    Creator: Jeetu Maurya | Support: textrofysupport@gmail.com
    ========================================================================== */
 
@@ -248,7 +248,7 @@
         if (clip && clip.trim()) {
           urlInput.value = clip.trim();
           syncInputUI();
-          showToast("Pasted! Fetching...");
+          showToast("Pasted! Rendering...");
           inspectUrlNow();
         } else {
           showToast("Clipboard is empty!");
@@ -262,6 +262,12 @@
 
   const loaderBox = document.getElementById("loaderBox");
   const loaderText = document.getElementById("loaderText");
+  const loaderPercent = document.getElementById("loaderPercent");
+  const loaderFillBar = document.getElementById("loaderFillBar");
+  const stepBadge1 = document.getElementById("stepBadge1");
+  const stepBadge2 = document.getElementById("stepBadge2");
+  const stepBadge3 = document.getElementById("stepBadge3");
+
   const previewCard = document.getElementById("previewCard");
   const previewMediaBox = document.getElementById("previewMediaBox");
   const previewKindBadge = document.getElementById("previewKindBadge");
@@ -269,6 +275,7 @@
   const previewMeta = document.getElementById("previewMeta");
   const formatGrid = document.getElementById("formatGrid");
   const btnDownloadThumb = document.getElementById("btnDownloadThumb");
+  const btnShowQrDirect = document.getElementById("btnShowQrDirect");
   const trimSection = document.getElementById("trimSection");
   const trimStart = document.getElementById("trimStart");
   const trimEnd = document.getElementById("trimEnd");
@@ -278,6 +285,7 @@
   const imageGalleryGrid = document.getElementById("imageGalleryGrid");
 
   let lastInspectedTitle = "textrofy-file";
+  let progressTimer = null;
 
   function showInlineError(msg) {
     if (!loaderBox) return;
@@ -308,13 +316,25 @@
     clearInlineError();
     if (previewCard) previewCard.style.display = "none";
     if (loaderBox) loaderBox.style.display = "block";
-    if (loaderText) loaderText.textContent = "Fetching preview & HD formats...";
 
-    const slowTimer = setTimeout(() => {
-      if (loaderBox && loaderBox.style.display === "block" && loaderText) {
-        loaderText.textContent = "Unlocking HD qualities...";
-      }
-    }, 4500);
+    let pct = 10;
+    const setProg = (val, label, step) => {
+      pct = val;
+      if (loaderPercent) loaderPercent.textContent = `${val}%`;
+      if (loaderFillBar) loaderFillBar.style.width = `${val}%`;
+      if (loaderText && label) loaderText.textContent = label;
+      if (stepBadge1) stepBadge1.classList.toggle("active", step >= 1);
+      if (stepBadge2) stepBadge2.classList.toggle("active", step >= 2);
+      if (stepBadge3) stepBadge3.classList.toggle("active", step >= 3);
+    };
+    setProg(12, "Connecting to Textrofy Engine...", 1);
+
+    clearInterval(progressTimer);
+    progressTimer = setInterval(() => {
+      if (pct < 38) setProg(pct + 7, "Scanning URL & media stream...", 1);
+      else if (pct < 74) setProg(pct + 4, "Unlocking 240p to 1080p / 4K...", 2);
+      else if (pct < 94) setProg(pct + 2, "Building live 3D preview...", 3);
+    }, 320);
 
     try {
       const apiUrl = `${CFG.API_BASE_URL}/api/inspect?url=${encodeURIComponent(rawUrl)}&mode=${encodeURIComponent(currentMode)}`;
@@ -323,6 +343,8 @@
 
       if (!res.ok) throw new Error(data.detail || "Could not analyze this URL.");
 
+      clearInterval(progressTimer);
+      setProg(100, "100% Ready!", 3);
       renderPreviewResult(data, data.resolved_url || rawUrl);
       saveHistory(rawUrl, data.title || "Media File", data.kind);
     } catch (err) {
@@ -330,8 +352,10 @@
       showInlineError(msg);
       showToast("Unable to fetch URL");
     } finally {
-      clearTimeout(slowTimer);
-      if (loaderBox) loaderBox.style.display = "none";
+      clearInterval(progressTimer);
+      setTimeout(() => {
+        if (loaderBox) loaderBox.style.display = "none";
+      }, 260);
     }
   };
 
@@ -450,6 +474,20 @@
       formatGrid.appendChild(btn);
     });
 
+    if (btnShowQrDirect && qrSection && qrImg) {
+      btnShowQrDirect.style.display = "inline-flex";
+      btnShowQrDirect.onclick = () => {
+        if (trimSection) {
+          trimSection.style.display = "block";
+          trimSection.open = true;
+        }
+        qrSection.style.display = "block";
+        const bestDl = `${CFG.API_BASE_URL}/api/download?url=${encodeURIComponent(origUrl)}&action=video&height=720&title=${encodeURIComponent(lastInspectedTitle)}`;
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(bestDl)}`;
+        qrSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
+    }
+
     if (gallerySection && imageGalleryGrid) {
       if (Array.isArray(data.images) && data.images.length) {
         gallerySection.style.display = "block";
@@ -475,7 +513,6 @@
     openDownloadModal(dlUrl, action === "img2pdf" ? "Image to PDF" : "Image File", 5);
   };
 
-  // ---------- 9. Android-Safe Direct Click Download Modal ----------
   const downloadModal = document.getElementById("downloadModal");
   const modalTimerText = document.getElementById("modalTimerText");
   const modalFileTitle = document.getElementById("modalFileTitle");
@@ -489,7 +526,6 @@
   let modalReady = false;
 
   function startDirectDownload(url) {
-    // Direct <a download> click in user gesture works 100% on Android Chrome without iframe blocking!
     const a = document.createElement("a");
     a.href = url;
     a.setAttribute("download", "");
@@ -571,7 +607,7 @@
   if (btnModalStartNow) {
     btnModalStartNow.addEventListener("click", () => {
       if (!modalReady || !pendingDownloadUrl) return;
-      if (modalStatusMsg) modalStatusMsg.textContent = "✓ Starting download! Check your phone notification bar (1080p takes 10-20s to merge).";
+      if (modalStatusMsg) modalStatusMsg.textContent = "✓ Starting download! Check your phone notification bar.";
       startDirectDownload(pendingDownloadUrl);
     });
   }
@@ -583,7 +619,6 @@
     });
   }
 
-  // ---------- 10. Local History ----------
   const historyList = document.getElementById("historyList");
   function saveHistory(url, title, kind) {
     const key = "textrofy_dl_history";
@@ -619,7 +654,6 @@
   };
   renderHistory();
 
-  // ---------- 11. Contact Form -> Email App ----------
   const contactForm = document.getElementById("textrofyContactForm");
   const subjectSelect = document.getElementById("contactSubjectSelect");
   const customSubjectWrap = document.getElementById("customSubjectWrap");
