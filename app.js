@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Textrofy URL to Downloader — Final 3D Engine (v3.2 — Clean Modal Click)
+   Textrofy URL to Downloader — Final Fast Engine (v4.0)
    Creator: Jeetu Maurya | Support: textrofysupport@gmail.com
    ========================================================================== */
 
@@ -48,7 +48,7 @@
     toast.textContent = String(msg).slice(0, 58);
     toast.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
   };
 
   window.copyToClipboard = async function (text, label = "Copied!") {
@@ -312,9 +312,9 @@
 
     const slowTimer = setTimeout(() => {
       if (loaderBox && loaderBox.style.display === "block" && loaderText) {
-        loaderText.textContent = "Checking best quality...";
+        loaderText.textContent = "Unlocking HD qualities...";
       }
-    }, 5000);
+    }, 4500);
 
     try {
       const apiUrl = `${CFG.API_BASE_URL}/api/inspect?url=${encodeURIComponent(rawUrl)}&mode=${encodeURIComponent(currentMode)}`;
@@ -373,7 +373,7 @@
     previewMediaBox.innerHTML = "";
     if (data.kind === "direct_video" || (data.kind === "platform_video" && data.preview_url)) {
       previewMediaBox.innerHTML = `
-        <video controls playsinline preload="auto" referrerpolicy="no-referrer"
+        <video controls playsinline preload="metadata" referrerpolicy="no-referrer"
           poster="${escapeHtml(data.thumbnail || "")}"
           src="${escapeHtml(data.preview_url)}"></video>`;
     } else if (data.kind === "direct_audio") {
@@ -475,7 +475,7 @@
     openDownloadModal(dlUrl, action === "img2pdf" ? "Image to PDF" : "Image File", 5);
   };
 
-  // ---------- 9. Clean Click-to-Download Modal (No Auto-Download!) ----------
+  // ---------- 9. Clean Click-to-Download Modal (Never Stuck, Smooth Back!) ----------
   const downloadModal = document.getElementById("downloadModal");
   const modalTimerText = document.getElementById("modalTimerText");
   const modalFileTitle = document.getElementById("modalFileTitle");
@@ -495,16 +495,20 @@
 
     if (modalFileTitle) modalFileTitle.textContent = label;
 
-    // Fast Mirror Button (Smartlink + File Download after 2s)
+    // Fast Mirror Button: opens Smartlink in new tab + starts file download in background!
     if (btnModalDirectMirror) {
       if (CFG.DIRECT_LINK && CFG.DIRECT_LINK.enabled && CFG.DIRECT_LINK.url) {
         btnModalDirectMirror.style.display = "inline-flex";
-        btnModalDirectMirror.textContent = CFG.DIRECT_LINK.buttonText || "⚡ Fast Mirror Download";
-        btnModalDirectMirror.href = CFG.DIRECT_LINK.url;
-        btnModalDirectMirror.onclick = () => {
-          setTimeout(() => {
-            if (pendingDownloadUrl) triggerBrowserDownload(pendingDownloadUrl);
-          }, 1800);
+        btnModalDirectMirror.textContent = `Please wait (${waitSec}s)...`;
+        btnModalDirectMirror.style.pointerEvents = "none";
+        btnModalDirectMirror.style.opacity = "0.65";
+        btnModalDirectMirror.removeAttribute("href");
+        btnModalDirectMirror.onclick = (e) => {
+          e.preventDefault();
+          if (!modalReady || !pendingDownloadUrl) return;
+          triggerBrowserDownload(pendingDownloadUrl);
+          window.open(CFG.DIRECT_LINK.url, "_blank", "noopener");
+          if (modalStatusMsg) modalStatusMsg.textContent = "✓ File downloading in background — check notification bar!";
         };
       } else {
         btnModalDirectMirror.style.display = "none";
@@ -533,14 +537,22 @@
       if (left > 0) {
         if (modalTimerText) modalTimerText.textContent = `${left}s`;
         if (btnModalStartNow) btnModalStartNow.textContent = `Please wait (${left}s)...`;
+        if (btnModalDirectMirror && CFG.DIRECT_LINK?.enabled) {
+          btnModalDirectMirror.textContent = `Please wait (${left}s)...`;
+        }
       } else {
         clearInterval(countdownInterval);
         modalReady = true;
         if (modalTimerText) modalTimerText.textContent = "✓";
-        if (modalStatusMsg) modalStatusMsg.textContent = "Ready! Tap Download below to save file.";
+        if (modalStatusMsg) modalStatusMsg.textContent = "Ready! Tap any button below to download.";
         if (btnModalStartNow) {
           btnModalStartNow.disabled = false;
           btnModalStartNow.textContent = "⬇ Download File Now";
+        }
+        if (btnModalDirectMirror && CFG.DIRECT_LINK?.enabled) {
+          btnModalDirectMirror.textContent = CFG.DIRECT_LINK.buttonText || "⚡ Fast Mirror Download";
+          btnModalDirectMirror.style.pointerEvents = "auto";
+          btnModalDirectMirror.style.opacity = "1";
         }
       }
     }, 1000);
@@ -551,15 +563,19 @@
     iframe.style.display = "none";
     iframe.src = url;
     document.body.appendChild(iframe);
-    setTimeout(() => iframe.remove(), 60000);
-    showToast("Downloading to your phone...");
+    setTimeout(() => iframe.remove(), 120000);
+    showToast("Downloading! Check notification bar");
   }
 
   if (btnModalStartNow) {
     btnModalStartNow.addEventListener("click", () => {
       if (!modalReady || !pendingDownloadUrl) return;
-      btnModalStartNow.textContent = "⏳ Starting Download...";
+      btnModalStartNow.textContent = "⏳ Connecting...";
+      if (modalStatusMsg) modalStatusMsg.textContent = "Download started in background! Check your phone notification bar.";
       triggerBrowserDownload(pendingDownloadUrl);
+      setTimeout(() => {
+        if (btnModalStartNow && modalReady) btnModalStartNow.textContent = "⬇ Download File Now";
+      }, 3000);
     });
   }
 
