@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Textrofy URL to Downloader — Final 3D Engine + Sequential Ad Loader (v3.1)
+   Textrofy URL to Downloader — Final 3D Engine (v3.2 — Clean Modal Click)
    Creator: Jeetu Maurya | Support: textrofysupport@gmail.com
    ========================================================================== */
 
@@ -8,14 +8,13 @@
 
   const CFG = window.TEXTROFY_CONFIG || {
     API_BASE_URL: "https://textrofy-url-api.onrender.com",
-    DOWNLOAD_COUNTDOWN_SECONDS: 4,
+    DOWNLOAD_COUNTDOWN_SECONDS: 5,
     EXTERNAL_SCRIPTS: [],
     DIRECT_LINK: { enabled: false, url: "" },
     SPONSOR_CARD: { enabled: false },
     AD_SLOTS: {},
   };
 
-  // ---------- 1. Light / Dark Theme ----------
   const root = document.documentElement;
   const savedTheme = localStorage.getItem("textrofy_dl_theme") || "light";
   root.setAttribute("data-theme", savedTheme);
@@ -37,7 +36,6 @@
     });
   }
 
-  // ---------- 2. Toast & Clipboard ----------
   let toastTimer = null;
   window.showToast = function (msg) {
     let toast = document.getElementById("globalToast");
@@ -77,7 +75,6 @@
     }[m]));
   }
 
-  // ---------- 3. Dock & Tab Navigation ----------
   const dockButtons = document.querySelectorAll("[data-tab-target]");
   const tabPanels = document.querySelectorAll(".tab-panel");
 
@@ -100,7 +97,6 @@
     });
   });
 
-  // ---------- 4. Sequential Adsterra Slot Loader (Prevents atOptions Clash!) ----------
   function renderAdSlotAsync(elId, htmlString) {
     return new Promise((resolve) => {
       const el = document.getElementById(elId);
@@ -110,7 +106,6 @@
       temp.innerHTML = htmlString;
       const scripts = Array.from(temp.querySelectorAll("script"));
       scripts.forEach((s) => s.parentNode.removeChild(s));
-
       el.innerHTML = temp.innerHTML;
 
       let idx = 0;
@@ -172,10 +167,8 @@
   }
   initMonetization();
 
-  // ---------- 5. Silent Backend Pre-Warm ----------
   fetch(`${CFG.API_BASE_URL}/health`, { method: "GET" }).catch(() => {});
 
-  // ---------- 6. Mode Switcher ----------
   let currentMode = "auto";
   const modeButtons = document.querySelectorAll("[data-dl-mode]");
 
@@ -195,7 +188,6 @@
     btn.addEventListener("click", () => selectToolMode(btn.dataset.dlMode));
   });
 
-  // ---------- 7. URL Input, Auto-Paste & Platform Detector ----------
   const urlInput = document.getElementById("urlInput");
   const btnClearUrl = document.getElementById("btnClearUrl");
   const btnPasteUrl = document.getElementById("btnPasteUrl");
@@ -268,7 +260,6 @@
     });
   }
 
-  // ---------- 8. Inspect URL & Live Preview ----------
   const loaderBox = document.getElementById("loaderBox");
   const loaderText = document.getElementById("loaderText");
   const previewCard = document.getElementById("previewCard");
@@ -317,13 +308,13 @@
     clearInlineError();
     if (previewCard) previewCard.style.display = "none";
     if (loaderBox) loaderBox.style.display = "block";
-    if (loaderText) loaderText.textContent = "Fetching preview & formats...";
+    if (loaderText) loaderText.textContent = "Fetching preview & HD formats...";
 
     const slowTimer = setTimeout(() => {
       if (loaderBox && loaderBox.style.display === "block" && loaderText) {
-        loaderText.textContent = "Almost ready...";
+        loaderText.textContent = "Checking best quality...";
       }
-    }, 4500);
+    }, 5000);
 
     try {
       const apiUrl = `${CFG.API_BASE_URL}/api/inspect?url=${encodeURIComponent(rawUrl)}&mode=${encodeURIComponent(currentMode)}`;
@@ -404,7 +395,7 @@
         btnDownloadThumb.style.display = "inline-flex";
         btnDownloadThumb.onclick = () => {
           const dlUrl = `${CFG.API_BASE_URL}/api/download?url=${encodeURIComponent(data.thumbnail)}&action=direct&title=${encodeURIComponent(lastInspectedTitle + "-img")}`;
-          openDownloadModal(dlUrl, `${lastInspectedTitle} (Image)`, 4);
+          openDownloadModal(dlUrl, `${lastInspectedTitle} (Image)`, 5);
         };
       } else {
         btnDownloadThumb.style.display = "none";
@@ -448,7 +439,7 @@
           params.set("trim_end", trimEnd.value.trim());
         }
         const finalDlUrl = `${CFG.API_BASE_URL}/api/download?${params.toString()}`;
-        const waitTime = fmt.height && Number(fmt.height) >= 1080 ? 8 : Number(CFG.DOWNLOAD_COUNTDOWN_SECONDS ?? 4);
+        const waitTime = fmt.height && Number(fmt.height) >= 1080 ? 8 : 5;
         openDownloadModal(finalDlUrl, `${lastInspectedTitle} (${fmt.label})`, waitTime);
 
         if (qrSection && qrImg) {
@@ -481,10 +472,10 @@
 
   window.downloadGalleryImg = function (imgUrl, action) {
     const dlUrl = `${CFG.API_BASE_URL}/api/download?url=${encodeURIComponent(imgUrl)}&action=${action}&title=${encodeURIComponent(lastInspectedTitle + "-img")}`;
-    openDownloadModal(dlUrl, action === "img2pdf" ? "Image to PDF" : "Image File", 4);
+    openDownloadModal(dlUrl, action === "img2pdf" ? "Image to PDF" : "Image File", 5);
   };
 
-  // ---------- 9. Smart Download Modal + Lazy 300x250 Ad ----------
+  // ---------- 9. Clean Click-to-Download Modal (No Auto-Download!) ----------
   const downloadModal = document.getElementById("downloadModal");
   const modalTimerText = document.getElementById("modalTimerText");
   const modalFileTitle = document.getElementById("modalFileTitle");
@@ -495,22 +486,26 @@
 
   let countdownInterval = null;
   let pendingDownloadUrl = "";
+  let modalReady = false;
 
   window.openDownloadModal = function (dlUrl, label, customWait) {
     pendingDownloadUrl = dlUrl;
-    const waitSec = customWait !== undefined ? customWait : Number(CFG.DOWNLOAD_COUNTDOWN_SECONDS ?? 4);
-
-    if (waitSec <= 0 || !downloadModal) {
-      triggerBrowserDownload(dlUrl);
-      return;
-    }
+    modalReady = false;
+    const waitSec = customWait !== undefined ? customWait : 5;
 
     if (modalFileTitle) modalFileTitle.textContent = label;
+
+    // Fast Mirror Button (Smartlink + File Download after 2s)
     if (btnModalDirectMirror) {
       if (CFG.DIRECT_LINK && CFG.DIRECT_LINK.enabled && CFG.DIRECT_LINK.url) {
         btnModalDirectMirror.style.display = "inline-flex";
         btnModalDirectMirror.textContent = CFG.DIRECT_LINK.buttonText || "⚡ Fast Mirror Download";
         btnModalDirectMirror.href = CFG.DIRECT_LINK.url;
+        btnModalDirectMirror.onclick = () => {
+          setTimeout(() => {
+            if (pendingDownloadUrl) triggerBrowserDownload(pendingDownloadUrl);
+          }, 1800);
+        };
       } else {
         btnModalDirectMirror.style.display = "none";
       }
@@ -524,7 +519,7 @@
 
     let left = waitSec;
     if (modalTimerText) modalTimerText.textContent = `${left}s`;
-    if (modalStatusMsg) modalStatusMsg.textContent = waitSec >= 7 ? "Merging Full HD Video + Audio cleanly..." : "Preparing your download...";
+    if (modalStatusMsg) modalStatusMsg.textContent = "Preparing your download link...";
     if (btnModalStartNow) {
       btnModalStartNow.disabled = true;
       btnModalStartNow.textContent = `Please wait (${left}s)...`;
@@ -540,13 +535,13 @@
         if (btnModalStartNow) btnModalStartNow.textContent = `Please wait (${left}s)...`;
       } else {
         clearInterval(countdownInterval);
+        modalReady = true;
         if (modalTimerText) modalTimerText.textContent = "✓";
-        if (modalStatusMsg) modalStatusMsg.textContent = "Downloading directly to your phone...";
+        if (modalStatusMsg) modalStatusMsg.textContent = "Ready! Tap Download below to save file.";
         if (btnModalStartNow) {
           btnModalStartNow.disabled = false;
-          btnModalStartNow.textContent = "⬇ Download Again";
+          btnModalStartNow.textContent = "⬇ Download File Now";
         }
-        triggerBrowserDownload(pendingDownloadUrl);
       }
     }, 1000);
   };
@@ -557,12 +552,14 @@
     iframe.src = url;
     document.body.appendChild(iframe);
     setTimeout(() => iframe.remove(), 60000);
-    showToast("Download Started!");
+    showToast("Downloading to your phone...");
   }
 
   if (btnModalStartNow) {
     btnModalStartNow.addEventListener("click", () => {
-      if (pendingDownloadUrl) triggerBrowserDownload(pendingDownloadUrl);
+      if (!modalReady || !pendingDownloadUrl) return;
+      btnModalStartNow.textContent = "⏳ Starting Download...";
+      triggerBrowserDownload(pendingDownloadUrl);
     });
   }
 
