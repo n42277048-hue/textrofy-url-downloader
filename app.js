@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Textrofy URL to Downloader — Fast Real Engine + Ads Manager (v2.2)
+   Textrofy URL to Downloader — Clean Real Engine + Ads Manager (v2.3)
    Creator: Jeetu Maurya | Support: textrofysupport@gmail.com
    ========================================================================== */
 
@@ -47,10 +47,10 @@
       toast.className = "toast-msg";
       document.body.appendChild(toast);
     }
-    toast.textContent = msg;
+    toast.textContent = String(msg).slice(0, 58);
     toast.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
   };
 
   window.copyToClipboard = async function (text, label = "Copied!") {
@@ -85,9 +85,7 @@
     if (!tabPanels.length) return;
     tabPanels.forEach((p) => p.classList.toggle("active", p.id === targetId));
     dockButtons.forEach((b) => {
-      if (b.dataset.tabTarget) {
-        b.classList.toggle("active", b.dataset.tabTarget === targetId);
-      }
+      if (b.dataset.tabTarget) b.classList.toggle("active", b.dataset.tabTarget === targetId);
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -170,7 +168,7 @@
       inspectUrlNow();
     } else if (input) {
       input.focus();
-      showToast(`Mode: ${mode.toUpperCase()} — Paste any URL!`);
+      showToast(`Mode: ${mode.toUpperCase()}`);
     }
   };
 
@@ -197,7 +195,7 @@
     if (/\.(mp3|wav|m4a|ogg)(\?|$)/i.test(u)) return "🎵 Direct Audio File Detected";
     if (/\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(u)) return "🖼️ Direct Image File Detected";
     if (/\.pdf(\?|$)/i.test(u)) return "📄 Direct PDF Document Detected";
-    return "🌐 Web URL Detected — Ready to Inspect";
+    return "🌐 Web URL Detected";
   }
 
   function syncInputUI() {
@@ -238,14 +236,14 @@
         if (clip && clip.trim()) {
           urlInput.value = clip.trim();
           syncInputUI();
-          showToast("URL Pasted! Fetching preview...");
+          showToast("Pasted! Fetching...");
           inspectUrlNow();
         } else {
-          showToast("Clipboard is empty! Copy a link first.");
+          showToast("Clipboard is empty!");
         }
       } catch {
         urlInput.focus();
-        showToast("Tap inside box & press Paste!");
+        showToast("Tap box & press Paste!");
       }
     });
   }
@@ -292,14 +290,14 @@
     if (!urlInput) return;
     const rawUrl = urlInput.value.trim();
     if (!rawUrl.startsWith("http://") && !rawUrl.startsWith("https://")) {
-      showToast("Please paste a valid http:// or https:// URL!");
+      showToast("Enter a valid http:// or https:// URL!");
       return;
     }
 
     clearInlineError();
     if (previewCard) previewCard.style.display = "none";
     if (loaderBox) loaderBox.style.display = "block";
-    if (loaderText) loaderText.textContent = "Fetching preview & available qualities...";
+    if (loaderText) loaderText.textContent = "Fetching preview & formats...";
 
     const slowTimer = setTimeout(() => {
       if (loaderBox && loaderBox.style.display === "block" && loaderText) {
@@ -321,7 +319,7 @@
     } catch (err) {
       const msg = err.message || "Error connecting to server.";
       showInlineError(msg);
-      showToast(msg);
+      showToast("Unable to fetch URL");
     } finally {
       clearTimeout(slowTimer);
       if (loaderBox) loaderBox.style.display = "none";
@@ -350,7 +348,7 @@
     if (data.duration) metaParts.push(`⏱ ${data.duration}`);
     if (data.size && data.size !== "Unknown") metaParts.push(`📦 ${data.size}`);
     if (data.description) metaParts.push(data.description);
-    previewMeta.textContent = metaParts.join(" • ") || "Select any format below to download.";
+    previewMeta.textContent = metaParts.join(" • ") || "Select any quality below to download.";
 
     previewMediaBox.innerHTML = "";
     if (data.kind === "direct_video" || (data.kind === "platform_video" && data.preview_url)) {
@@ -360,17 +358,18 @@
     } else if (data.thumbnail) {
       previewMediaBox.innerHTML = `<img src="${escapeHtml(data.thumbnail)}" alt="Preview" referrerpolicy="no-referrer" />`;
     } else if (data.kind === "direct_pdf") {
-      previewMediaBox.innerHTML = `<div style="padding:28px;background:#1E3A8A;color:#fff;text-align:center;"><div style="font-size:2.4rem;">📄</div><strong>PDF Ready to Download</strong></div>`;
+      previewMediaBox.innerHTML = `<div style="padding:28px;background:#1E3A8A;color:#fff;text-align:center;"><div style="font-size:2.4rem;">📄</div><strong>PDF Ready</strong></div>`;
     } else {
-      previewMediaBox.innerHTML = `<div style="padding:28px;background:#18181B;color:#FFD426;text-align:center;"><div style="font-size:2.2rem;">🔗</div><strong>Link Preview Ready</strong></div>`;
+      previewMediaBox.innerHTML = `<div style="padding:28px;background:#18181B;color:#FFD426;text-align:center;"><div style="font-size:2.2rem;">🔗</div><strong>Preview Ready</strong></div>`;
     }
 
+    // Show Thumbnail button ONLY when user specifically wants Image mode
     if (btnDownloadThumb) {
-      if (data.thumbnail) {
+      if (data.thumbnail && (currentMode === "image" || data.kind === "direct_image")) {
         btnDownloadThumb.style.display = "inline-flex";
         btnDownloadThumb.onclick = () => {
           const dlUrl = `${CFG.API_BASE_URL}/api/download?url=${encodeURIComponent(data.thumbnail)}&action=direct&title=${encodeURIComponent(lastInspectedTitle + "-thumb")}`;
-          openDownloadModal(dlUrl, `${lastInspectedTitle} (Thumbnail)`);
+          openDownloadModal(dlUrl, `${lastInspectedTitle} (Image)`);
         };
       } else {
         btnDownloadThumb.style.display = "none";
@@ -417,7 +416,7 @@
         gallerySection.style.display = "block";
         imageGalleryGrid.innerHTML = data.images.map((imgUrl, idx) => `
           <div class="gallery-item">
-            <img src="${escapeHtml(imgUrl)}" alt="Extracted Image ${idx + 1}" loading="lazy" referrerpolicy="no-referrer" />
+            <img src="${escapeHtml(imgUrl)}" alt="Image ${idx + 1}" loading="lazy" referrerpolicy="no-referrer" />
             <div class="gallery-item-actions">
               <button type="button" class="btn-3d btn-3d-gold btn-3d-sm" style="flex:1;padding:5px;" onclick="downloadGalleryImg('${escapeHtml(imgUrl)}','direct')">⬇ Img</button>
               <button type="button" class="btn-3d btn-3d-blue btn-3d-sm" style="flex:1;padding:5px;" onclick="downloadGalleryImg('${escapeHtml(imgUrl)}','img2pdf')">PDF</button>
