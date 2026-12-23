@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Textrofy URL to Downloader — Final 3D Engine + 0-100% Loader (v5.2)
+   Textrofy URL to Downloader — 3D Particle Assembly Engine (v6.0)
    Creator: Jeetu Maurya | Support: textrofysupport@gmail.com
    ========================================================================== */
 
@@ -260,6 +260,95 @@
     });
   }
 
+  // ---------- 3D Particle Assembly Animation ("Chhote-chhote Kan") ----------
+  const particleCanvas = document.getElementById("particle3DCanvas");
+  let particleRafId = null;
+  let currentPctValue = 0;
+
+  function startParticle3D() {
+    if (!particleCanvas) return;
+    const ctx = particleCanvas.getContext("2d");
+    const W = particleCanvas.width;
+    const H = particleCanvas.height;
+    const cx = W / 2;
+    const cy = H / 2;
+    const colors = ["#FFD426", "#22D3EE", "#F43F5E", "#A78BFA", "#34D399", "#FFFFFF"];
+
+    // 75 glowing 3D particles assembling into a glowing center video box & play emblem
+    const particles = Array.from({ length: 75 }, (_, i) => {
+      const targetAngle = (i / 75) * Math.PI * 2;
+      const isBox = i % 3 === 0;
+      const tx = isBox ? ((i % 15) - 7) * 14 : Math.cos(targetAngle) * 46;
+      const ty = isBox ? (Math.floor((i % 25) / 5) - 2) * 14 : Math.sin(targetAngle) * 28;
+      return {
+        angle: Math.random() * Math.PI * 2,
+        radius: 65 + Math.random() * 95,
+        z: Math.random() * 140 - 70,
+        speed: 0.03 + Math.random() * 0.035,
+        size: 1.8 + Math.random() * 2.5,
+        color: colors[i % colors.length],
+        tx,
+        ty,
+      };
+    });
+
+    cancelAnimationFrame(particleRafId);
+
+    function drawFrame() {
+      ctx.fillStyle = "rgba(11, 13, 20, 0.28)";
+      ctx.fillRect(0, 0, W, H);
+
+      const progressRatio = Math.min(Math.max(currentPctValue / 100, 0), 1);
+
+      particles.forEach((p) => {
+        p.angle += p.speed * (1 + progressRatio * 1.4);
+        const swirlR = p.radius * (1 - progressRatio * 0.78);
+        const sx = Math.cos(p.angle) * swirlR;
+        const sy = Math.sin(p.angle) * swirlR * 0.55;
+        const depthScale = 180 / (180 + p.z * (1 - progressRatio * 0.6));
+
+        const x = cx + (sx * (1 - progressRatio * 0.65) + p.tx * (progressRatio * 0.65)) * depthScale;
+        const y = cy + (sy * (1 - progressRatio * 0.65) + p.ty * (progressRatio * 0.65)) * depthScale;
+        const r = Math.max(1, p.size * depthScale);
+
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.fill();
+      });
+
+      // Glowing assembled 3D Play Frame in center as progress rises
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = "#FFD426";
+      ctx.strokeStyle = `rgba(255, 212, 38, ${0.25 + progressRatio * 0.75})`;
+      ctx.lineWidth = 2;
+      const boxW = 54 + progressRatio * 26;
+      const boxH = 36 + progressRatio * 14;
+      ctx.strokeRect(cx - boxW / 2, cy - boxH / 2, boxW, boxH);
+
+      // Center Play Triangle
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.3 + progressRatio * 0.7})`;
+      ctx.beginPath();
+      ctx.moveTo(cx - 6, cy - 9);
+      ctx.lineTo(cx + 11, cy);
+      ctx.lineTo(cx - 6, cy + 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      particleRafId = requestAnimationFrame(drawFrame);
+    }
+
+    drawFrame();
+  }
+
+  function stopParticle3D() {
+    cancelAnimationFrame(particleRafId);
+  }
+
+  // ---------- 8. Inspect URL & Live Preview ----------
   const loaderBox = document.getElementById("loaderBox");
   const loaderText = document.getElementById("loaderText");
   const loaderPercent = document.getElementById("loaderPercent");
@@ -317,24 +406,28 @@
     if (previewCard) previewCard.style.display = "none";
     if (loaderBox) loaderBox.style.display = "block";
 
-    let pct = 10;
     const setProg = (val, label, step) => {
-      pct = val;
-      if (loaderPercent) loaderPercent.textContent = `${val}%`;
+      currentPctValue = val;
+      if (loaderPercent) loaderPercent.textContent = `${Math.round(val)}%`;
       if (loaderFillBar) loaderFillBar.style.width = `${val}%`;
       if (loaderText && label) loaderText.textContent = label;
       if (stepBadge1) stepBadge1.classList.toggle("active", step >= 1);
       if (stepBadge2) stepBadge2.classList.toggle("active", step >= 2);
       if (stepBadge3) stepBadge3.classList.toggle("active", step >= 3);
     };
-    setProg(12, "Connecting to Textrofy Engine...", 1);
+    setProg(8, "Connecting to Textrofy Engine...", 1);
+    startParticle3D();
 
     clearInterval(progressTimer);
     progressTimer = setInterval(() => {
-      if (pct < 38) setProg(pct + 7, "Scanning URL & media stream...", 1);
-      else if (pct < 74) setProg(pct + 4, "Unlocking 240p to 1080p / 4K...", 2);
-      else if (pct < 94) setProg(pct + 2, "Building live 3D preview...", 3);
-    }, 320);
+      if (currentPctValue < 40) {
+        setProg(currentPctValue + 6, "Scanning URL & streams...", 1);
+      } else if (currentPctValue < 78) {
+        setProg(currentPctValue + 3, "Unlocking 240p to 1080p / 4K...", 2);
+      } else if (currentPctValue < 98) {
+        setProg(currentPctValue + 0.6, "Assembling 3D live preview...", 3);
+      }
+    }, 300);
 
     try {
       const apiUrl = `${CFG.API_BASE_URL}/api/inspect?url=${encodeURIComponent(rawUrl)}&mode=${encodeURIComponent(currentMode)}`;
@@ -345,17 +438,19 @@
 
       clearInterval(progressTimer);
       setProg(100, "100% Ready!", 3);
-      renderPreviewResult(data, data.resolved_url || rawUrl);
-      saveHistory(rawUrl, data.title || "Media File", data.kind);
+      setTimeout(() => {
+        stopParticle3D();
+        if (loaderBox) loaderBox.style.display = "none";
+        renderPreviewResult(data, data.resolved_url || rawUrl);
+        saveHistory(rawUrl, data.title || "Media File", data.kind);
+      }, 360);
     } catch (err) {
+      clearInterval(progressTimer);
+      stopParticle3D();
+      if (loaderBox) loaderBox.style.display = "none";
       const msg = err.message || "Error connecting to server.";
       showInlineError(msg);
       showToast("Unable to fetch URL");
-    } finally {
-      clearInterval(progressTimer);
-      setTimeout(() => {
-        if (loaderBox) loaderBox.style.display = "none";
-      }, 260);
     }
   };
 
@@ -383,7 +478,7 @@
       direct_audio: "🎵 Direct Audio File",
       direct_image: "🖼️ Image Preview",
       direct_pdf: "📄 PDF Document",
-      webpage: "🌐 Webpage (Images & PDF)",
+      webpage: "🌐 Webpage Preview (Images & PDF)",
     };
     previewKindBadge.textContent = kindMap[data.kind] || "Media Ready";
 
