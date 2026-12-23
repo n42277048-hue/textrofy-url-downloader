@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Textrofy URL to Downloader — Free URL to Video, MP3, Image & PDF Tool</title>
+  <meta name="description" content="Textrofy URL to Downloader by Jeetu Maurya — paste any URL to preview & download Video (1080p/720p/480p), MP3 Audio (320kbps), Images, and PDFs fast & free." />
+  <meta name="keywords" content="Textrofy, Textrofy URL to Downloader, URL to Video downloader, URL to MP3 converter, URL to Image downloader, URL to PDF converter, online video downloader 1080p, Jeetu Maurya" />
+  <meta name="author" content="Jeetu Maurya - Textrofy" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <link rel="canonical" href="https://url-to-video.textrofy.info/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Textrofy URL to Downloader" />
+  <meta property="og:title" content="Textrofy URL to Downloader — Video, MP3, Image & PDF" />
+  <meta property="og:description" content="Paste any link, preview live video/audio/images, and download in 1080p MP4, 320kbps MP3, HD Image, or clean PDF." />
+  <meta property="og:url" content="https://url-to-video.textrofy.info/" />
+  <meta property="og:image" content="https://url-to-video.textrofy.info/logo.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://url-to-video.textrofy.info/logo.png" />
+
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#FFD426" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Textrofy URL to Downloader",
+        "url": "https://url-to-video.textrofy.info/",
+        "image": "https://url-to-video.textrofy.info/logo.png",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "creator": { "@type": "Person", "name": "Jeetu Maurya" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Textrofy",
+          "logo": "https://url-to-video.textrofy.info/logo.png",
+          "email": "textrofysupport@gmail.com"
+        },
+        "description": "Free online URL to Video (1080p/720p/480p), URL to MP3, URL to Image, and URL to PDF downloader by Textrofy."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I download a video or MP3 from a URL on Textrofy?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Tap the Paste button or enter your link, wait a moment for the live preview and available qualities (1080p, 720p, MP3, Image, or PDF), and click any format to download." }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens if I paste a normal webpage URL instead of a video link?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Textrofy inspects the webpage, shows its title and preview, extracts downloadable images from that page, and lets you convert the webpage article into a clean PDF." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <!-- Curved Golden Top Header -->
+  <header class="top-header-wrap">
+    <div class="header-inner">
+      <a href="/" class="brand-cluster">
+        <div class="ring-badge">
+          <div class="ring-badge-inner">
+            <img src="/logo.png" onerror="this.src='/favicon.svg'" alt="Textrofy Logo" />
+          </div>
+        </div>
+        <div class="brand-text-col">
+          <span class="brand-title">Textrofy</span>
+          <span class="brand-sub">URL TO DOWNLOADER</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <button class="header-pill-btn active-badge" onclick="switchTab('tab-home')" title="Downloader">⬇</button>
+        <button class="header-pill-btn" onclick="switchTab('tab-tools')" title="All 4 Tools">⚡</button>
+        <button class="header-pill-btn" id="themeToggleBtn" title="Dark/Light Mode">🌙</button>
+        <button class="header-pill-btn" onclick="switchTab('tab-contact')" title="Support">✉️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top Ad Slot (Populated via ads-config.js) -->
+    <div id="adTopBanner" class="ad-slot-container"></div>
+
+    <!-- ================= TAB 1: HOME (INSTANT URL DOWNLOADER) ================= -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="hero-brand-row">
+        <img src="/logo.png" onerror="this.src='/favicon.svg'" alt="Textrofy URL to Downloader Logo" class="hero-logo-3d" />
+        <div>
+          <h1>Textrofy URL to Downloader</h1>
+          <p>Paste • Preview • Download — Video (1080p/720p), MP3, Images &amp; PDFs.</p>
+        </div>
+      </div>
+
+      <!-- 4 Logo Color Tool Pills -->
+      <div class="mode-pills-row">
+        <button type="button" class="mode-pill auto active" data-dl-mode="auto">⚡ Auto Detect</button>
+        <button type="button" class="mode-pill video" data-dl-mode="video">🎬 URL to Video</button>
+        <button type="button" class="mode-pill audio" data-dl-mode="audio">🎵 URL to MP3</button>
+        <button type="button" class="mode-pill image" data-dl-mode="image">🖼️ URL to Image</button>
+        <button type="button" class="mode-pill pdf" data-dl-mode="pdf">📄 URL to PDF</button>
+      </div>
+
+      <!-- Ad Above Tool -->
+      <div id="adAboveTool" class="ad-slot-container"></div>
+
+      <!-- Main URL Input Card -->
+      <div class="card-3d">
+        <span class="status-pill-top">Paste Any Public URL</span>
+        <div class="url-input-bar">
+          <div class="url-input-wrap">
+            <input type="url" id="urlInput" class="input-3d" placeholder="Paste Video, MP3, Image, or Webpage URL here..." autocomplete="off" />
+            <button type="button" id="btnClearUrl" class="clear-x-btn" title="Clear">✕</button>
+          </div>
+          <button type="button" id="btnPasteUrl" class="btn-3d btn-3d-soft">📋 Paste</button>
+          <button type="button" id="btnFetchUrl" class="btn-3d btn-3d-gold">⬇ Download</button>
+        </div>
+        <span id="platformBadge" class="platform-chip"></span>
+
+        <!-- Loader -->
+        <div id="loaderBox" class="loader-box">
+          <div class="shimmer-bar"></div>
+          <p id="loaderText" style="font-size:0.86rem;font-weight:700;color:var(--text-secondary);">Fetching preview...</p>
+        </div>
+      </div>
+
+      <!-- Live Preview Result Card -->
+      <div id="previewCard" class="card-3d preview-result-card">
+        <span id="previewKindBadge" class="status-pill-top">Media Ready</span>
+        <div class="preview-media-grid">
+          <div>
+            <div id="previewMediaBox" class="thumb-frame"></div>
+            <button type="button" id="btnDownloadThumb" class="btn-3d btn-3d-soft btn-3d-sm" style="width:100%;margin-top:8px;display:none;">
+              🖼️ Download HD Thumbnail
+            </button>
+          </div>
+
+          <div>
+            <h2 id="previewTitle" style="font-size:1.18rem;font-weight:800;margin-bottom:4px;word-break:break-word;"></h2>
+            <p id="previewMeta" style="font-size:0.84rem;color:var(--text-secondary);"></p>
+
+            <div id="formatGrid" class="format-grid"></div>
+
+            <!-- Optional Trim & QR Drawer -->
+            <details class="pro-drawer" id="trimSection">
+              <summary>✂️ Pro Options (Trim Clip &amp; Mobile QR) <span>▾</span></summary>
+              <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+                <div>
+                  <label style="font-size:0.78rem;font-weight:700;display:block;margin-bottom:4px;" for="trimStart">Start Time (e.g. 00:10)</label>
+                  <input type="text" id="trimStart" class="input-3d" placeholder="00:00" />
+                </div>
+                <div>
+                  <label style="font-size:0.78rem;font-weight:700;display:block;margin-bottom:4px;" for="trimEnd">End Time (e.g. 00:45)</label>
+                  <input type="text" id="trimEnd" class="input-3d" placeholder="00:30" />
+                </div>
+              </div>
+              <div id="qrSection" style="display:none;text-align:center;margin-top:10px;">
+                <p style="font-size:0.78rem;font-weight:700;margin-bottom:6px;">Scan QR to Download on Mobile:</p>
+                <img id="qrImg" alt="Download QR Code" width="140" height="140" style="border-radius:12px;border:2px solid var(--card-border);" />
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- Webpage Extracted Images Gallery -->
+        <div id="gallerySection" style="display:none;margin-top:18px;border-top:1.5px solid var(--card-border);padding-top:14px;">
+          <h3 style="font-size:1rem;font-weight:800;">🖼️ Extracted Images From This URL</h3>
+          <div id="imageGalleryGrid" class="image-gallery-grid"></div>
+        </div>
+      </div>
+
+      <!-- Native Ad Slot Below Preview -->
+      <div id="adBelowPreview" class="ad-slot-container"></div>
+
+      <!-- Optional Sponsor Card -->
+      <div id="sponsorCardSlot"></div>
+
+      <!-- Screenshot-1 Style 4 Core Tool Cards (Matching Logo!) -->
+      <div style="margin-top:26px;">
+        <h2 style="font-size:1.22rem;font-weight:800;margin-bottom:4px;">4-in-1 URL Downloader Suite</h2>
+        <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:14px;">Tap any tool to switch mode immediately.</p>
+
+        <div class="tool-showcase-list">
+          <div class="tool-card-ref edge-red">
+            <span class="pill-badge-float">Up to 4K / 1080p</span>
+            <div class="ring-badge ring-badge-lg ring-badge-red">
+              <div class="ring-badge-inner" style="background:linear-gradient(135deg,#F87171,#DC2626);color:#fff;font-size:1.6rem;">🎬</div>
+            </div>
+            <div>
+              <h3 style="font-size:1.1rem;font-weight:800;">URL to Video</h3>
+              <p style="font-size:0.85rem;color:var(--text-secondary);">Download MP4 in 1080p, 720p, 480p, 360p, Mute Video &amp; custom trimmed clips...</p>
+            </div>
+            <button class="btn-float-bottom" onclick="selectToolMode('video')">Use Video →</button>
+          </div>
+
+          <div class="tool-card-ref edge-purple">
+            <span class="pill-badge-float">320kbps Audio</span>
+            <div class="ring-badge ring-badge-lg ring-badge-purple">
+              <div class="ring-badge-inner" style="background:linear-gradient(135deg,#A78BFA,#7C3AED);color:#fff;font-size:1.6rem;">🎵</div>
+            </div>
+            <div>
+              <h3 style="font-size:1.1rem;font-weight:800;">URL to MP3</h3>
+              <p style="font-size:0.85rem;color:var(--text-secondary);">Extract crystal-clear 320kbps or 128kbps MP3 audio from any video or audio URL...</p>
+            </div>
+            <button class="btn-float-bottom" onclick="selectToolMode('audio')">Use MP3 →</button>
+          </div>
+
+          <div class="tool-card-ref edge-green">
+            <span class="pill-badge-float">HD &amp; Gallery</span>
+            <div class="ring-badge ring-badge-lg ring-badge-green">
+              <div class="ring-badge-inner" style="background:linear-gradient(135deg,#34D399,#059669);color:#fff;font-size:1.6rem;">🖼️</div>
+            </div>
+            <div>
+              <h3 style="font-size:1.1rem;font-weight:800;">URL to Image</h3>
+              <p style="font-size:0.85rem;color:var(--text-secondary);">Grab HD thumbnails, direct images, or extract all photos from any webpage link...</p>
+            </div>
+            <button class="btn-float-bottom" onclick="selectToolMode('image')">Use Image →</button>
+          </div>
+
+          <div class="tool-card-ref edge-blue">
+            <span class="pill-badge-float">Instant Document</span>
+            <div class="ring-badge ring-badge-lg ring-badge-blue">
+              <div class="ring-badge-inner" style="background:linear-gradient(135deg,#60A5FA,#2563EB);color:#fff;font-size:1.6rem;">📄</div>
+            </div>
+            <div>
+              <h3 style="font-size:1.1rem;font-weight:800;">URL to PDF</h3>
+              <p style="font-size:0.85rem;color:var(--text-secondary);">Download direct PDF files or convert any article/image URL into a clean PDF...</p>
+            </div>
+            <button class="btn-float-bottom" onclick="selectToolMode('pdf')">Use PDF →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent History -->
+      <div class="card-3d" style="margin-top:34px;">
+        <span class="status-pill-top">Private Browser History</span>
+        <h3 style="font-size:1rem;font-weight:800;margin-bottom:8px;">Recent URLs</h3>
+        <div id="historyList"></div>
+      </div>
+
+      <!-- Rich SEO Article -->
+      <article class="card-3d seo-article">
+        <span class="status-pill-top">How Textrofy Works</span>
+        <h2>Textrofy URL to Downloader — Video, MP3, Image &amp; PDF in One Place</h2>
+        <p><strong>Textrofy URL to Downloader</strong> (<code>url-to-video.textrofy.info</code>), created by <strong>Jeetu Maurya</strong>, gives you a fast, 3D tactile workspace to inspect any public URL and download exactly what you need—whether it is an HD MP4 video, a 320kbps MP3 audio track, webpage images, or a clean PDF document.</p>
+
+        <h3>Key Features Built for Everyday Creators</h3>
+        <ul>
+          <li><strong>1-Tap Paste &amp; Auto Preview:</strong> Click Paste to drop your copied link and immediately load thumbnails, duration, playable preview, and available qualities.</li>
+          <li><strong>Multiple Formats:</strong> Download MP4 (1080p, 720p, 480p, 360p), Mute MP4, MP3 Audio, direct files, or convert articles and images straight into PDF.</li>
+          <li><strong>Smart Webpage Fallback:</strong> Even if you paste an article or webpage without video, Textrofy displays a clean preview and lets you save its images or export the article as a PDF.</li>
+          <li><strong>Custom Clip Trimming:</strong> Need only 30 seconds of a long video? Set Start and End times inside Pro Options before downloading.</li>
+        </ul>
+
+        <h3>Frequently Asked Questions</h3>
+        <details class="faq-item" open>
+          <summary>How do I use the 1-tap Paste button? <span>+</span></summary>
+          <p>Copy any video, audio, image, or article link on your phone or PC, open Textrofy, and tap <strong>📋 Paste</strong> — it automatically pastes and starts fetching the preview.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why does the first request sometimes take 30 seconds? <span>+</span></summary>
+          <p>Our cloud extraction engine automatically wakes up when idle to stay 100% free. Subsequent downloads happen immediately within seconds.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are downloaded files stored on your server? <span>+</span></summary>
+          <p>No. Temporary files are automatically deleted right after your download finishes.</p>
+        </details>
+      </article>
+    </section>
+
+    <!-- ================= TAB 2: ALL 4 TOOLS QUICK LAUNCH ================= -->
+    <section id="tab-tools" class="tab-panel">
+      <div class="hero-brand-row">
+        <img src="/logo.png" onerror="this.src='/favicon.svg'" alt="Textrofy" class="hero-logo-3d" />
+        <div>
+          <h1>Choose Your Tool</h1>
+          <p>Select Video, MP3, Image, or PDF mode and start downloading.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card-3d"><span class="status-pill-top">Video</span><h3>🎬 URL to Video</h3><p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:10px;">Download 1080p, 720p, 480p, 360p MP4 with optional clip trim.</p><button class="btn-3d btn-3d-gold btn-3d-sm" onclick="switchTab('tab-home');selectToolMode('video');">Open Video Mode</button></div>
+        <div class="card-3d"><span class="status-pill-top">Audio</span><h3>🎵 URL to MP3</h3><p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:10px;">Convert video links or direct audio into 320kbps MP3.</p><button class="btn-3d btn-3d-gold btn-3d-sm" onclick="switchTab('tab-home');selectToolMode('audio');">Open MP3 Mode</button></div>
+        <div class="card-3d"><span class="status-pill-top">Images</span><h3>🖼️ URL to Image</h3><p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:10px;">Extract HD thumbnails &amp; webpage photos in one tap.</p><button class="btn-3d btn-3d-emerald btn-3d-sm" onclick="switchTab('tab-home');selectToolMode('image');">Open Image Mode</button></div>
+        <div class="card-3d"><span class="status-pill-top">Document</span><h3>📄 URL to PDF</h3><p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:10px;">Download PDFs or turn any article/image URL into a PDF.</p><button class="btn-3d btn-3d-blue btn-3d-sm" onclick="switchTab('tab-home');selectToolMode('pdf');">Open PDF Mode</button></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: GUIDE ================= -->
+    <section id="tab-guide" class="tab-panel">
+      <div class="card-3d seo-article" style="margin-top:0;">
+        <span class="status-pill-top">Step-by-Step Guide</span>
+        <h2>How to Download From Any URL</h2>
+        <ol>
+          <li>Copy the public URL of a video, song, photo, or article.</li>
+          <li>Tap <strong>📋 Paste</strong> on Textrofy Home — the preview &amp; qualities load automatically.</li>
+          <li>Pick MP4 (1080p/720p), MP3, Image, or PDF and wait 5 seconds for your file.</li>
+        </ol>
+        <a href="/guide.html" class="btn-3d btn-3d-gold btn-3d-sm">Read Full Guide Page →</a>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: LEGAL HUB ================= -->
+    <section id="tab-legal" class="tab-panel">
+      <div class="card-3d">
+        <span class="status-pill-top">Trust &amp; Policies</span>
+        <h2 style="margin-bottom:10px;">Important Pages</h2>
+        <div class="grid-2">
+          <a href="/about.html" class="btn-3d btn-3d-soft">👤 About Textrofy &amp; Jeetu Maurya</a>
+          <a href="/dmca.html" class="btn-3d btn-3d-soft">⚖️ DMCA &amp; Copyright Policy</a>
+          <a href="/privacy-policy.html" class="btn-3d btn-3d-soft">🔒 Privacy Policy</a>
+          <a href="/terms.html" class="btn-3d btn-3d-soft">📜 Terms &amp; Conditions</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: CONTACT ================= -->
+    <section id="tab-contact" class="tab-panel">
+      <div class="card-3d">
+        <span class="status-pill-top">Contact &amp; Support</span>
+        <h2 style="margin-bottom:6px;">Message Jeetu Maurya</h2>
+        <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:14px;">Submitting opens your Email app directly for <strong>textrofysupport@gmail.com</strong>.</p>
+        <form id="textrofyContactForm">
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div><label style="font-size:0.82rem;font-weight:700;display:block;margin-bottom:4px;" for="contactName">Your Name *</label><input type="text" id="contactName" class="input-3d" required placeholder="Enter name" /></div>
+            <div><label style="font-size:0.82rem;font-weight:700;display:block;margin-bottom:4px;" for="contactEmail">Your Email (Optional)</label><input type="email" id="contactEmail" class="input-3d" placeholder="you@example.com" /></div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="font-size:0.82rem;font-weight:700;display:block;margin-bottom:4px;" for="contactSubjectSelect">Subject *</label>
+            <select id="contactSubjectSelect" class="select-3d">
+              <option value="General Support">General Support</option>
+              <option value="Sponsor & Ad Inquiry">Sponsor &amp; Ad Inquiry</option>
+              <option value="DMCA / Copyright Removal">DMCA / Copyright Removal</option>
+              <option value="Bug Report">Bug / Link Not Working</option>
+              <option value="Custom">Other (Custom Subject)</option>
+            </select>
+          </div>
+          <div id="customSubjectWrap" style="display:none;margin-bottom:12px;">
+            <input type="text" id="contactCustomSubject" class="input-3d" placeholder="Write custom subject..." />
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="font-size:0.82rem;font-weight:700;display:block;margin-bottom:4px;" for="contactMessage">Message *</label>
+            <textarea id="contactMessage" class="textarea-3d" required placeholder="Write details..."></textarea>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn-3d btn-3d-gold">✉️ Open Email App &amp; Send</button>
+            <button type="button" class="btn-3d btn-3d-soft" onclick="copyToClipboard('textrofysupport@gmail.com','Email copied!')">📋 Copy Email</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Footer Ad Slot -->
+    <div id="adFooterBanner" class="ad-slot-container"></div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <img src="/logo.png" onerror="this.src='/favicon.svg'" alt="Textrofy" width="36" height="36" style="border-radius:10px;" />
+            <strong style="font-size:1.08rem;">Textrofy URL to Downloader</strong>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-secondary);">Fast 3D URL to Video, MP3, Image &amp; PDF downloader created by <strong>Jeetu Maurya</strong>.</p>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin-top:6px;">Support: <a href="mailto:textrofysupport@gmail.com">textrofysupport@gmail.com</a></p>
+        </div>
+
+        <div>
+          <h4 style="margin-bottom:8px;font-size:0.92rem;">Downloader Tools</h4>
+          <ul class="footer-links">
+            <li><a href="/">URL to Video (1080p)</a></li>
+            <li><a href="/" onclick="selectToolMode('audio')">URL to MP3 Converter</a></li>
+            <li><a href="/" onclick="selectToolMode('image')">URL to Image Extractor</a></li>
+            <li><a href="/" onclick="selectToolMode('pdf')">URL to PDF Converter</a></li>
+            <li><a href="/guide.html">How to Use Guide</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 style="margin-bottom:8px;font-size:0.92rem;">Company &amp; Legal</h4>
+          <ul class="footer-links">
+            <li><a href="/about.html">About Textrofy</a></li>
+            <li><a href="/contact.html">Contact &amp; Support</a></li>
+            <li><a href="/dmca.html">DMCA Policy</a></li>
+            <li><a href="/privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="/terms.html">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Textrofy • Created by Jeetu Maurya</span>
+        <span>https://url-to-video.textrofy.info</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 5-Second Preparing Download Modal (With Ad Slot & Fast Mirror Link) -->
+  <div id="downloadModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div id="modalTimerText" class="timer-ring-circle">5s</div>
+      <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:4px;">Preparing Your Download</h3>
+      <p id="modalFileTitle" style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:6px;word-break:break-word;"></p>
+      <p id="modalStatusMsg" style="font-size:0.82rem;font-weight:700;color:#B45309;margin-bottom:10px;"></p>
+
+      <!-- Modal Ad Slot (300x250 Adsterra/Monetag Banner goes here via ads-config.js) -->
+      <div id="adDownloadModal" class="ad-slot-container"></div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+        <button type="button" id="btnModalStartNow" class="btn-3d btn-3d-gold" disabled>Please wait (5s)...</button>
+        <a id="btnModalDirectMirror" href="#" target="_blank" rel="noopener sponsored" class="btn-3d btn-3d-emerald" style="display:none;">⚡ Fast Mirror Download</a>
+        <button type="button" id="btnModalClose" class="btn-3d btn-3d-soft btn-3d-sm">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating 3D Bottom Dock -->
+  <nav class="bottom-dock-wrap" aria-label="Main Navigation">
+    <div class="bottom-dock">
+      <button class="dock-item active" data-tab-target="tab-home"><span class="dock-icon-box">🏠</span><span>Home</span></button>
+      <button class="dock-item" data-tab-target="tab-tools"><span class="dock-icon-box">⚡</span><span>Tools</span></button>
+      <button class="dock-item" data-tab-target="tab-guide"><span class="dock-icon-box">📘</span><span>Guide</span></button>
+      <button class="dock-item" data-tab-target="tab-legal"><span class="dock-icon-box">⚖️</span><span>Legal</span></button>
+      <button class="dock-item" data-tab-target="tab-contact"><span class="dock-icon-box">✉️</span><span>Contact</span></button>
+    </div>
+  </nav>
+
+  <script src="/ads-config.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
