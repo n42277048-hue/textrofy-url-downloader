@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Textrofy URL to Downloader — Clean Real Engine + Ads Manager (v2.3)
+   Textrofy URL to Downloader — Final 3D Engine + Sequential Ad Loader (v3.1)
    Creator: Jeetu Maurya | Support: textrofysupport@gmail.com
    ========================================================================== */
 
@@ -8,7 +8,7 @@
 
   const CFG = window.TEXTROFY_CONFIG || {
     API_BASE_URL: "https://textrofy-url-api.onrender.com",
-    DOWNLOAD_COUNTDOWN_SECONDS: 5,
+    DOWNLOAD_COUNTDOWN_SECONDS: 4,
     EXTERNAL_SCRIPTS: [],
     DIRECT_LINK: { enabled: false, url: "" },
     SPONSOR_CARD: { enabled: false },
@@ -100,23 +100,43 @@
     });
   });
 
-  // ---------- 4. Inject Ads & Sponsor From ads-config.js ----------
-  function renderAdSlot(elId, htmlString) {
-    const el = document.getElementById(elId);
-    if (!el || !htmlString || !htmlString.trim()) return;
-    el.innerHTML = htmlString;
-    el.querySelectorAll("script").forEach((oldScript) => {
-      const s = document.createElement("script");
-      if (oldScript.src) s.src = oldScript.src;
-      else s.textContent = oldScript.textContent;
-      Array.from(oldScript.attributes).forEach((attr) => {
-        if (attr.name !== "src") s.setAttribute(attr.name, attr.value);
-      });
-      oldScript.parentNode.replaceChild(s, oldScript);
+  // ---------- 4. Sequential Adsterra Slot Loader (Prevents atOptions Clash!) ----------
+  function renderAdSlotAsync(elId, htmlString) {
+    return new Promise((resolve) => {
+      const el = document.getElementById(elId);
+      if (!el || !htmlString || !htmlString.trim()) return resolve();
+
+      const temp = document.createElement("div");
+      temp.innerHTML = htmlString;
+      const scripts = Array.from(temp.querySelectorAll("script"));
+      scripts.forEach((s) => s.parentNode.removeChild(s));
+
+      el.innerHTML = temp.innerHTML;
+
+      let idx = 0;
+      function nextScript() {
+        if (idx >= scripts.length) return resolve();
+        const oldS = scripts[idx++];
+        const s = document.createElement("script");
+        Array.from(oldS.attributes).forEach((attr) => {
+          if (attr.name !== "src") s.setAttribute(attr.name, attr.value);
+        });
+        if (oldS.src) {
+          s.src = oldS.src;
+          s.onload = nextScript;
+          s.onerror = nextScript;
+          el.appendChild(s);
+        } else {
+          s.textContent = oldS.textContent;
+          el.appendChild(s);
+          nextScript();
+        }
+      }
+      nextScript();
     });
   }
 
-  function initMonetization() {
+  async function initMonetization() {
     if (Array.isArray(CFG.EXTERNAL_SCRIPTS)) {
       CFG.EXTERNAL_SCRIPTS.forEach((src) => {
         if (src && src.trim()) {
@@ -129,11 +149,10 @@
     }
 
     const slots = CFG.AD_SLOTS || {};
-    renderAdSlot("adTopBanner", slots.topBanner);
-    renderAdSlot("adAboveTool", slots.aboveToolBanner);
-    renderAdSlot("adBelowPreview", slots.belowPreviewNative);
-    renderAdSlot("adFooterBanner", slots.footerBanner);
-    renderAdSlot("adDownloadModal", slots.downloadModalAd);
+    await renderAdSlotAsync("adTopBanner", slots.topBanner);
+    await renderAdSlotAsync("adAboveTool", slots.aboveToolBanner);
+    await renderAdSlotAsync("adBelowPreview", slots.belowPreviewNative);
+    await renderAdSlotAsync("adFooterBanner", slots.footerBanner);
 
     const sp = CFG.SPONSOR_CARD;
     const spSlot = document.getElementById("sponsorCardSlot");
@@ -189,12 +208,13 @@
     if (u.includes("youtube.com") || u.includes("youtu.be")) return "🎬 YouTube Link Detected";
     if (u.includes("instagram.com")) return "📸 Instagram Link Detected";
     if (u.includes("facebook.com") || u.includes("fb.watch")) return "📘 Facebook Link Detected";
+    if (u.includes("pinterest.") || u.includes("pin.it")) return "📌 Pinterest Link Detected";
     if (u.includes("twitter.com") || u.includes("x.com")) return "𝕏 Twitter/X Link Detected";
     if (u.includes("vimeo.com")) return "🎞️ Vimeo Link Detected";
-    if (/\.(mp4|webm|mov)(\?|$)/i.test(u)) return "🎬 Direct Video File Detected";
-    if (/\.(mp3|wav|m4a|ogg)(\?|$)/i.test(u)) return "🎵 Direct Audio File Detected";
-    if (/\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(u)) return "🖼️ Direct Image File Detected";
-    if (/\.pdf(\?|$)/i.test(u)) return "📄 Direct PDF Document Detected";
+    if (/\.(mp4|webm|mov)(\?|$)/i.test(u)) return "🎬 Direct Video File";
+    if (/\.(mp3|wav|m4a|ogg)(\?|$)/i.test(u)) return "🎵 Direct Audio File";
+    if (/\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(u)) return "🖼️ Direct Image File";
+    if (/\.pdf(\?|$)/i.test(u)) return "📄 Direct PDF Document";
     return "🌐 Web URL Detected";
   }
 
@@ -301,7 +321,7 @@
 
     const slowTimer = setTimeout(() => {
       if (loaderBox && loaderBox.style.display === "block" && loaderText) {
-        loaderText.textContent = "Waking up download engine (almost ready)...";
+        loaderText.textContent = "Almost ready...";
       }
     }, 4500);
 
@@ -310,11 +330,9 @@
       const res = await fetch(apiUrl);
       const data = await res.json();
 
-      if (!res.ok) {
-        throw new Error(data.detail || "Could not analyze this URL.");
-      }
+      if (!res.ok) throw new Error(data.detail || "Could not analyze this URL.");
 
-      renderPreviewResult(data, rawUrl);
+      renderPreviewResult(data, data.resolved_url || rawUrl);
       saveHistory(rawUrl, data.title || "Media File", data.kind);
     } catch (err) {
       const msg = err.message || "Error connecting to server.";
@@ -328,33 +346,51 @@
 
   if (btnFetchUrl) btnFetchUrl.addEventListener("click", inspectUrlNow);
 
+  function getTierVisuals(tier) {
+    switch (tier) {
+      case "uhd": return { cls: "tier-uhd", ring: "ring-badge-red", bg: "#EF4444", icon: "🎬" };
+      case "hd": return { cls: "tier-hd", ring: "ring-badge-gold", bg: "#F59E0B", icon: "⚡" };
+      case "audio": return { cls: "tier-audio", ring: "ring-badge-purple", bg: "#8B5CF6", icon: "🎵" };
+      case "image": return { cls: "tier-image", ring: "ring-badge-green", bg: "#10B981", icon: "🖼️" };
+      case "pdf": return { cls: "tier-pdf", ring: "ring-badge-blue", bg: "#2563EB", icon: "📄" };
+      default: return { cls: "tier-sd", ring: "ring-badge-blue", bg: "#3B82F6", icon: "📱" };
+    }
+  }
+
   function renderPreviewResult(data, origUrl) {
     if (!previewCard) return;
     lastInspectedTitle = data.title || "textrofy-download";
     previewTitle.textContent = lastInspectedTitle;
 
     const kindMap = {
-      platform_video: "🎬 Video & Audio Ready",
+      platform_video: "🎬 Video Ready to Play & Download",
       direct_video: "🎬 Direct Video File",
       direct_audio: "🎵 Direct Audio File",
       direct_image: "🖼️ Image Preview",
       direct_pdf: "📄 PDF Document",
-      webpage: "🌐 Webpage Analyzer (PDF & Images)",
+      webpage: "🌐 Webpage (Images & PDF)",
     };
     previewKindBadge.textContent = kindMap[data.kind] || "Media Ready";
 
     const metaParts = [];
     if (data.author) metaParts.push(data.author);
-    if (data.duration) metaParts.push(`⏱ ${data.duration}`);
-    if (data.size && data.size !== "Unknown") metaParts.push(`📦 ${data.size}`);
+    if (data.duration && data.duration !== "00:00") metaParts.push(`⏱ ${data.duration}`);
+    if (data.size) metaParts.push(`📦 ${data.size}`);
     if (data.description) metaParts.push(data.description);
-    previewMeta.textContent = metaParts.join(" • ") || "Select any quality below to download.";
+    previewMeta.textContent = metaParts.join(" • ") || "Choose your quality below.";
 
     previewMediaBox.innerHTML = "";
     if (data.kind === "direct_video" || (data.kind === "platform_video" && data.preview_url)) {
-      previewMediaBox.innerHTML = `<video controls playsinline preload="metadata" poster="${escapeHtml(data.thumbnail || "")}" src="${escapeHtml(data.preview_url)}"></video>`;
+      previewMediaBox.innerHTML = `
+        <video controls playsinline preload="auto" referrerpolicy="no-referrer"
+          poster="${escapeHtml(data.thumbnail || "")}"
+          src="${escapeHtml(data.preview_url)}"></video>`;
     } else if (data.kind === "direct_audio") {
-      previewMediaBox.innerHTML = `<div style="padding:18px;background:#18181B;color:#FFD426;text-align:center;"><div style="font-size:2rem;margin-bottom:8px;">🎵</div><audio controls src="${escapeHtml(data.preview_url)}"></audio></div>`;
+      previewMediaBox.innerHTML = `
+        <div style="padding:18px;background:#18181B;color:#FFD426;text-align:center;">
+          <div style="font-size:2rem;margin-bottom:8px;">🎵</div>
+          <audio controls src="${escapeHtml(data.preview_url)}"></audio>
+        </div>`;
     } else if (data.thumbnail) {
       previewMediaBox.innerHTML = `<img src="${escapeHtml(data.thumbnail)}" alt="Preview" referrerpolicy="no-referrer" />`;
     } else if (data.kind === "direct_pdf") {
@@ -363,13 +399,12 @@
       previewMediaBox.innerHTML = `<div style="padding:28px;background:#18181B;color:#FFD426;text-align:center;"><div style="font-size:2.2rem;">🔗</div><strong>Preview Ready</strong></div>`;
     }
 
-    // Show Thumbnail button ONLY when user specifically wants Image mode
     if (btnDownloadThumb) {
       if (data.thumbnail && (currentMode === "image" || data.kind === "direct_image")) {
         btnDownloadThumb.style.display = "inline-flex";
         btnDownloadThumb.onclick = () => {
-          const dlUrl = `${CFG.API_BASE_URL}/api/download?url=${encodeURIComponent(data.thumbnail)}&action=direct&title=${encodeURIComponent(lastInspectedTitle + "-thumb")}`;
-          openDownloadModal(dlUrl, `${lastInspectedTitle} (Image)`);
+          const dlUrl = `${CFG.API_BASE_URL}/api/download?url=${encodeURIComponent(data.thumbnail)}&action=direct&title=${encodeURIComponent(lastInspectedTitle + "-img")}`;
+          openDownloadModal(dlUrl, `${lastInspectedTitle} (Image)`, 4);
         };
       } else {
         btnDownloadThumb.style.display = "none";
@@ -382,10 +417,22 @@
 
     formatGrid.innerHTML = "";
     (data.formats || []).forEach((fmt) => {
+      const vis = getTierVisuals(fmt.tier || (fmt.action === "audio" ? "audio" : "hd"));
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "format-btn";
-      btn.innerHTML = `<span>${escapeHtml(fmt.label)}</span><span>⬇</span>`;
+      btn.className = `format-btn-3d ${vis.cls}`;
+      btn.innerHTML = `
+        <div class="fmt-left">
+          <div class="ring-badge ring-badge-sm ${vis.ring}">
+            <div class="ring-badge-inner" style="background:${vis.bg};color:#fff;font-size:1rem;">${vis.icon}</div>
+          </div>
+          <div>
+            <div class="fmt-title">${escapeHtml(fmt.label)}</div>
+            <div class="fmt-sub">${escapeHtml(fmt.sub || "Ready")}</div>
+          </div>
+        </div>
+        <span class="fmt-dl-pill">⬇ Save</span>`;
+
       btn.onclick = () => {
         const targetUrl = fmt.custom_url || origUrl;
         const params = new URLSearchParams({
@@ -401,7 +448,8 @@
           params.set("trim_end", trimEnd.value.trim());
         }
         const finalDlUrl = `${CFG.API_BASE_URL}/api/download?${params.toString()}`;
-        openDownloadModal(finalDlUrl, `${lastInspectedTitle} (${fmt.label})`);
+        const waitTime = fmt.height && Number(fmt.height) >= 1080 ? 8 : Number(CFG.DOWNLOAD_COUNTDOWN_SECONDS ?? 4);
+        openDownloadModal(finalDlUrl, `${lastInspectedTitle} (${fmt.label})`, waitTime);
 
         if (qrSection && qrImg) {
           qrSection.style.display = "block";
@@ -433,10 +481,10 @@
 
   window.downloadGalleryImg = function (imgUrl, action) {
     const dlUrl = `${CFG.API_BASE_URL}/api/download?url=${encodeURIComponent(imgUrl)}&action=${action}&title=${encodeURIComponent(lastInspectedTitle + "-img")}`;
-    openDownloadModal(dlUrl, action === "img2pdf" ? "Image converted to PDF" : "Image File");
+    openDownloadModal(dlUrl, action === "img2pdf" ? "Image to PDF" : "Image File", 4);
   };
 
-  // ---------- 9. 5-Second Download Modal + Ads ----------
+  // ---------- 9. Smart Download Modal + Lazy 300x250 Ad ----------
   const downloadModal = document.getElementById("downloadModal");
   const modalTimerText = document.getElementById("modalTimerText");
   const modalFileTitle = document.getElementById("modalFileTitle");
@@ -448,9 +496,9 @@
   let countdownInterval = null;
   let pendingDownloadUrl = "";
 
-  window.openDownloadModal = function (dlUrl, label) {
+  window.openDownloadModal = function (dlUrl, label, customWait) {
     pendingDownloadUrl = dlUrl;
-    const waitSec = Number(CFG.DOWNLOAD_COUNTDOWN_SECONDS ?? 5);
+    const waitSec = customWait !== undefined ? customWait : Number(CFG.DOWNLOAD_COUNTDOWN_SECONDS ?? 4);
 
     if (waitSec <= 0 || !downloadModal) {
       triggerBrowserDownload(dlUrl);
@@ -468,9 +516,15 @@
       }
     }
 
+    const modalAdSlot = document.getElementById("adDownloadModal");
+    if (modalAdSlot && CFG.AD_SLOTS && CFG.AD_SLOTS.downloadModalAd && !modalAdSlot.dataset.loaded) {
+      modalAdSlot.dataset.loaded = "1";
+      renderAdSlotAsync("adDownloadModal", CFG.AD_SLOTS.downloadModalAd);
+    }
+
     let left = waitSec;
     if (modalTimerText) modalTimerText.textContent = `${left}s`;
-    if (modalStatusMsg) modalStatusMsg.textContent = "Preparing your file cleanly on Textrofy Server...";
+    if (modalStatusMsg) modalStatusMsg.textContent = waitSec >= 7 ? "Merging Full HD Video + Audio cleanly..." : "Preparing your download...";
     if (btnModalStartNow) {
       btnModalStartNow.disabled = true;
       btnModalStartNow.textContent = `Please wait (${left}s)...`;
@@ -487,10 +541,10 @@
       } else {
         clearInterval(countdownInterval);
         if (modalTimerText) modalTimerText.textContent = "✓";
-        if (modalStatusMsg) modalStatusMsg.textContent = "Your download is starting! If it doesn't start, click below.";
+        if (modalStatusMsg) modalStatusMsg.textContent = "Downloading directly to your phone...";
         if (btnModalStartNow) {
           btnModalStartNow.disabled = false;
-          btnModalStartNow.textContent = "⬇ Download File Now";
+          btnModalStartNow.textContent = "⬇ Download Again";
         }
         triggerBrowserDownload(pendingDownloadUrl);
       }
@@ -498,13 +552,11 @@
   };
 
   function triggerBrowserDownload(url) {
-    const a = document.createElement("a");
-    a.href = url;
-    a.target = "_blank";
-    a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    const iframe = document.createElement("iframe");
+    iframe.style.display = "none";
+    iframe.src = url;
+    document.body.appendChild(iframe);
+    setTimeout(() => iframe.remove(), 60000);
     showToast("Download Started!");
   }
 
